@@ -1,0 +1,259 @@
+Volatility surface build report
+BTC-USD / deribit
+generated 2026-08-21 18:51 UTC
+
+==============================================================================
+1  DATA
+==============================================================================
+BTC-USD @ deribit   spot=76,736.53   asof=2026-08-21 18:50 UTC
+1,070 raw quotes across 12 expiries
+
+      expiry    T(y)     n  strikes                K range
+2026-08-22  0.0015    90       45     57,000-85,000    
+2026-08-23  0.0042    92       46     57,000-85,000    
+2026-08-24  0.0070    78       39     62,000-87,000    
+2026-08-25  0.0097    56       28     68,000-88,000    
+2026-08-28  0.0179    98       49     40,000-110,000   
+2026-09-04  0.0371    56       28     53,000-90,000    
+2026-09-11  0.0563    52       26     60,000-95,000    
+2026-09-25  0.0947   130       65     30,000-320,000   
+2026-10-30  0.1905   102       51     40,000-110,000   
+2026-12-25  0.3440   118       59     20,000-250,000   
+2027-03-26  0.5933   102       51     35,000-200,000   
+2027-06-25  0.8426    96       48     30,000-190,000   
+
+raw snapshot saved -> data/deribit_BTC-USD_raw.csv
+
+==============================================================================
+2  FORWARD / DISCOUNT FROM PUT-CALL PARITY, FILTERING, IV INVERSION
+==============================================================================
+Forward curve and discount factors implied from put-call parity
+--------------------------------------------------------------
+    expiry    T(y)      forward       DF   rate%  pairs       R2  resid(bp)             method
+2026-08-23  0.0042    76,725.49  1.00000   0.000     25        -       3.27   df_pinned_parity
+2026-08-24  0.0070    76,745.50  1.00000   0.000     33        -       4.09   df_pinned_parity
+2026-08-25  0.0097    76,769.52  1.00144 -14.795     28  0.99994       4.83  parity_regression
+2026-08-28  0.0179    76,805.86  0.99775  12.572     21  0.99997       4.28  parity_regression
+2026-09-04  0.0371    76,866.53  0.99553  12.068     17  0.99998       3.91  parity_regression
+2026-09-11  0.0563    76,918.32  0.99704   5.271     20  0.99996       4.55  parity_regression
+2026-09-25  0.0947    77,057.65  0.99786   2.267     18  0.99998       3.85  parity_regression
+2026-10-30  0.1905    77,348.47  0.99148   4.489     23  0.99999       5.20  parity_regression
+2026-12-25  0.3440    77,891.38  0.98735   3.702     13  0.99999       1.72  parity_regression
+2027-03-26  0.5933    78,643.77  0.97656   3.998     12  1.00000       0.73  parity_regression
+2027-06-25  0.8426    79,507.00  0.96964   3.659     12  0.99999       2.30  parity_regression
+
+Quote filtering (per expiry, counts of quotes removed)
+------------------------------------------------------
+    expiry  kept            itm       no_quote  std_moneyness
+2026-08-23    24             46             21              1
+2026-08-24    33             39              6              0
+2026-08-25    28             28              0              0
+2026-08-28    35             49              8              6
+2026-09-04    27             28              0              1
+2026-09-11    26             26              0              0
+2026-09-25    45             65             11              9
+2026-10-30    51             51              0              0
+2026-12-25    58             59              0              1
+2027-03-26    51             51              0              0
+2027-06-25    48             48              0              0
+
+426 of 1070 raw quotes retained (39.8%); roughly half the drop is the ITM side, which is redundant under put-call parity.
+
+     expiry    T(y)    n     forward      DF   rate%      r2  ATMvol%          k range     method
+----------------------------------------------------------------------------------------------------------
+2026-08-23  0.0042   24   76,725.49 1.00000    0.00     nan    31.27  -0.092,  0.091 df_pinned_parity
+2026-08-24  0.0070   33   76,745.50 1.00000    0.00     nan    34.66  -0.128,  0.125 df_pinned_parity
+2026-08-25  0.0097   28   76,769.52 1.00144  -14.79  0.9999    37.65  -0.121,  0.137 parity_regression
+2026-08-28  0.0179   35   76,805.86 0.99775   12.57  1.0000    39.65  -0.264,  0.244 parity_regression
+2026-09-04  0.0371   27   76,866.53 0.99553   12.07  1.0000    38.30  -0.335,  0.158 parity_regression
+2026-09-11  0.0563   26   76,918.32 0.99704    5.27  1.0000    38.07  -0.248,  0.211 parity_regression
+2026-09-25  0.0947   45   77,057.65 0.99786    2.27  1.0000    38.15  -0.538,  0.561 parity_regression
+2026-10-30  0.1905   51   77,348.47 0.99148    4.49  1.0000    39.76  -0.659,  0.352 parity_regression
+2026-12-25  0.3440   58   77,891.38 0.98735    3.70  1.0000    41.86  -0.954,  1.166 parity_regression
+2027-03-26  0.5933   51   78,643.77 0.97656    4.00  1.0000    42.46  -0.810,  0.933 parity_regression
+2027-06-25  0.8426   48   79,507.00 0.96964    3.66  1.0000    42.87  -0.975,  0.871 parity_regression
+
+==============================================================================
+3  MODEL-FREE ARBITRAGE AUDIT OF THE MARKET QUOTES
+==============================================================================
+[market quotes, as observed] 44 VIOLATIONS (butterfly 42/404, calendar 0/510)
+    min g = +inf   min dw/dT = +1.3452e-04
+    worst butterfly: T=0.8426 k=+0.8301 magnitude=7.4653e-04 K=(0.817538,0.830116,0.855271) fly=-7.4653e-04
+
+These are convexity failures in the mid-quotes themselves, before any
+model is fitted.  Most are small and sit inside the bid/ask, so they are
+not tradeable arbitrage -- but they will still corrupt a least-squares
+fit, so they are repaired rather than ignored.
+
+==============================================================================
+4  QUOTE-LEVEL REPAIR AND OUTLIER FLAGGING
+==============================================================================
+
+303 of 426 quotes adjusted; 10 flagged as outliers (moved > 0.5 vol points)
+[market quotes, repaired] ARBITRAGE-FREE  (butterfly: 404 checks, min g = +inf; calendar: 510 checks, min dw/dT = +1.845e-04)
+
+==============================================================================
+5  PER-EXPIRY CALIBRATION
+==============================================================================
+SABR: 11 slices in 0.16s   (fitted on |z| <= 2.5, alpha pinned to the ATM vol)
+SVI : 11 slices in 19.29s   (quasi-explicit, full quoted range)
+
+SABR parameters (Hagan 2002 lognormal expansion)
+------------------------------------------------
+   T(y)     alpha   beta       rho       nu   ATM fit  skew(25d)     curv
+ 0.0042    0.3059   1.00   +0.0793   8.0000   +0.0000     -0.328   +0.182
+ 0.0070    0.3343   1.00   +0.1383   8.0000   +0.0000     -0.820   +0.334
+ 0.0097    0.3635   1.00   +0.1583   6.6855   +0.0000     -1.006   +0.349
+ 0.0179    0.3853   1.00   +0.0462   4.4007   +0.0000     -0.275   +0.301
+ 0.0371    0.3687   1.00   +0.0350   3.5232   +0.0000     -0.233   +0.393
+ 0.0563    0.3680   1.00   +0.0309   2.6955   +0.0000     -0.192   +0.344
+ 0.0947    0.3675   1.00   -0.0576   2.2313   +0.0000     +0.386   +0.398
+ 0.1905    0.3848   1.00   -0.1220   1.5425   -0.0000     +0.834   +0.389
+ 0.3440    0.4074   1.00   -0.1587   1.1046   +0.0000     +1.094   +0.369
+ 0.5933    0.4142   1.00   -0.1415   0.8216   -0.0000     +0.964   +0.359
+ 0.8426    0.4194   1.00   -0.1480   0.6757   +0.0000     +0.996   +0.345
+skew = vol(-1sd) - vol(+1sd);  curv = vol(-1sd)+vol(+1sd)-2*vol(ATM), vol pts
+
+Raw SVI parameters   w(k) = a + b[rho(k-m) + sqrt((k-m)^2 + sigma^2)]
+------------------------------------------------------------------------------
+   T(y)          a         b       rho         m    sigma     min w   wingL   wingR   Lee
+ 0.0042   -0.00168   0.02915   -0.1304   -0.0175   0.0719  0.000396  0.0330  0.0254    ok
+ 0.0070   -0.00310   0.03641   -0.0842   -0.0191   0.1076  0.000799  0.0395  0.0333    ok
+ 0.0097   -0.00393   0.03852   -0.0752   -0.0251   0.1377  0.001358  0.0414  0.0356    ok
+ 0.0179   -0.01136   0.06656   -0.3628   -0.1016   0.2278  0.002765  0.0907  0.0424    ok
+ 0.0371   -0.01990   0.08991   -0.2689   -0.0943   0.2926  0.005435  0.1141  0.0657    ok
+ 0.0563   -0.01628   0.08908   -0.2880   -0.1006   0.2853  0.008055  0.1147  0.0634    ok
+ 0.0947   -0.05774   0.15415   -0.2591   -0.1234   0.4797  0.013686  0.1941  0.1142    ok
+ 0.1905   -0.09665   0.19541   -0.2358   -0.1244   0.6659  0.029793  0.2415  0.1493    ok
+ 0.3440   -0.19793   0.26883   -0.1107   -0.0255   0.9608  0.058777  0.2986  0.2391    ok
+ 0.5933   -0.20044   0.28041   +0.0174   +0.1325   1.0904  0.105277  0.2755  0.2853    ok
+ 0.8426   -0.29345   0.33017   -0.1617   -0.0890   1.3709  0.153223  0.3836  0.2768    ok
+min w > 0 required for a well-defined density; Lee's moment bound caps each wing slope at 2
+
+SABR fit quality
+----------------
+    expiry    T(y)    n   nc    ATM% |  RMSEcore  MAXcore    bias |  RMSEall   wRMSE  MAXall
+2026-08-23  0.0042   24   11   31.28 |     1.699    3.930  -0.924 |    8.236   6.214  16.511
+2026-08-24  0.0070   33   17   34.66 |     0.377    0.784  +0.063 |    3.635   2.815  10.040
+2026-08-25  0.0097   28   18   37.65 |     0.396    0.838  -0.060 |    1.132   0.869   3.223
+2026-08-28  0.0179   35   16   39.65 |     0.393    0.721  +0.111 |    4.812   3.244  15.195
+2026-09-04  0.0371   27   17   38.30 |     0.370    0.677  +0.246 |    2.493   1.804   8.901
+2026-09-11  0.0563   26   23   38.07 |     0.352    0.868  +0.173 |    0.794   0.653   3.451
+2026-09-25  0.0947   45   27   38.15 |     0.354    0.809  +0.131 |    2.571   1.425  11.124
+2026-10-30  0.1905   51   44   39.76 |     0.321    0.728  +0.154 |    1.183   0.795   6.571
+2026-12-25  0.3440   58   40   41.86 |     0.241    0.557  +0.121 |    2.319   1.108   7.610
+2027-03-26  0.5933   51   44   42.46 |     0.152    0.374  +0.070 |    0.463   0.308   1.917
+2027-06-25  0.8426   48   45   42.87 |     0.207    0.734  +0.003 |    0.304   0.233   1.501
+      MEAN                           |     0.442    1.002  +0.008 |    2.540   1.770   7.822
+(all figures in vol points; 'core' = |k|/(ATM sd) <= 2)
+
+SVI fit quality
+---------------
+    expiry    T(y)    n   nc    ATM% |  RMSEcore  MAXcore    bias |  RMSEall   wRMSE  MAXall
+2026-08-23  0.0042   24   11   31.28 |     0.328    0.793  +0.062 |    0.275   0.285   0.793
+2026-08-24  0.0070   33   17   34.66 |     0.301    0.654  -0.030 |    0.467   0.419   1.266
+2026-08-25  0.0097   28   18   37.65 |     0.385    1.028  -0.028 |    0.458   0.458   1.230
+2026-08-28  0.0179   35   16   39.65 |     0.338    0.819  -0.073 |    0.784   0.620   3.583
+2026-09-04  0.0371   27   17   38.30 |     0.116    0.221  +0.029 |    0.125   0.127   0.280
+2026-09-11  0.0563   26   23   38.07 |     0.189    0.393  +0.024 |    0.257   0.226   0.917
+2026-09-25  0.0947   45   27   38.15 |     0.227    0.434  +0.010 |    0.549   0.293   2.569
+2026-10-30  0.1905   51   44   39.76 |     0.148    0.365  +0.016 |    0.182   0.160   0.644
+2026-12-25  0.3440   58   40   41.86 |     0.246    0.508  +0.069 |    0.458   0.299   1.744
+2027-03-26  0.5933   51   44   42.46 |     0.115    0.283  +0.014 |    0.143   0.120   0.362
+2027-06-25  0.8426   48   45   42.87 |     0.126    0.476  +0.012 |    0.155   0.142   0.589
+      MEAN                           |     0.229    0.543  +0.009 |    0.350   0.286   1.271
+(all figures in vol points; 'core' = |k|/(ATM sd) <= 2)
+
+-- SABR beta / rho identification --
+Refitting the T=0.3440y smile at fixed betas:
+  beta        alpha       rho       nu  RMSE(vp)
+  0.00   31538.1774   +0.2760   1.1125    0.6013
+  0.25    1884.7244   +0.1705   1.0897    0.4871
+  0.50     112.8690   +0.0603   1.0806    0.3940
+  0.75       6.7735   -0.0508   1.0856    0.3391
+  1.00       0.4074   -0.1587   1.1046    0.3411
+rho moves monotonically with beta while RMSE barely changes: the two
+parameters both generate skew and are not jointly identifiable from a
+single smile, which is why beta is fixed a priori rather than fitted.
+
+==============================================================================
+6  GLOBAL SSVI SURFACE
+==============================================================================
+SSVI  rho=-0.0209  eta=0.7349  gamma=0.5661
+  theta(T) = [0.00038 0.00076 0.00124 0.00246 0.00514 0.00761 0.01351 0.02966 0.05819
+ 0.1037  0.15082]
+  Gatheral-Jacquier butterfly conditions: max theta*phi*(1+|rho|)=0.3302 (<4), max theta*phi^2*(1+|rho|)=1.5613 (<=4) -> OK
+  calendar condition (theta non-decreasing): min dtheta=+3.766e-04 -> OK
+  core RMSE by expiry (vp): [2.443 2.321 2.465 1.923 1.381 1.184 0.784 1.113 1.555 1.261 1.256]
+  mean 1.608 vp using 3 global parameters + 11 thetas, versus 5 free parameters per expiry for raw SVI.
+
+==============================================================================
+7  SURFACE ASSEMBLY, ARBITRAGE AUDIT AND REPAIR
+==============================================================================
+grid: 61 moneyness nodes on k in [-1.082, +1.273] x 11 expiries = 671 nodes
+      253 nodes (38%) lie inside a quoted strike range
+
+[SVI surface, independent slices] 2 VIOLATIONS (butterfly 0/649, calendar 2/610)
+    min g = +2.7696e-02   min dw/dT = -3.7314e-06
+    worst calendar: T=0.0097 k=-0.2575 magnitude=3.7314e-06 w(0.0070)=0.007151 > w(0.0097)=0.007148
+
+           repair converged in 1 pass(es) on a 61-node grid
+
+[repaired surface, interpolated] ARBITRAGE-FREE  (butterfly: 4389 checks, min g = +1.240e-02; calendar: 4010 checks, min dw/dT = +5.509e-05)
+
+Two things about this audit.  It runs on 401 nodes, at least twice the
+resolution of the 61-node grid the QP was solved on -- the question
+is whether the *interpolant* is arbitrage-free, not merely the nodes that
+were constrained.
+And the butterfly count uses the definitional price-convexity test rather
+than Durrleman's g, because g requires w to be twice differentiable and a
+repaired slice can carry a kink wherever the calendar constraint binds;
+min g is still reported above as a smoothness diagnostic.
+
+==============================================================================
+8  INTERPOLATION STABILITY
+==============================================================================
+Oscillation between quoted strikes, worst over all expiries.
+'overshoot' = how far the curve escapes the envelope of its own values
+at the two bracketing quotes; 'extrema' = turning points (a smile has 1).
+
+interpolant                    overshoot (vp)   extrema
+surface (SVI + repair)                 0.0153         1
+PCHIP through quotes                   0.0000         7
+natural cubic spline                   0.1961        11
+
+The natural cubic spline overshoots because it buys C2 continuity at the
+cost of monotonicity, and the extra turning points it invents between
+strikes are exactly the oscillation this project is required to avoid.
+
+==============================================================================
+9  ACCEPTANCE CRITERIA
+==============================================================================
+Acceptance criteria
+===============================================================================================
+criterion                                                                         measured     
+SVI in-sample RMSE on liquid strikes < 0.5 vol pts                                0.229 vp PASS
+SABR in-sample RMSE on liquid strikes < 0.5 vol pts                               0.442 vp PASS
+Zero butterfly violations after repair (non-negative density)             0 of 4389 checks PASS
+Zero calendar violations after repair                                     0 of 4010 checks PASS
+Interpolant does not overshoot between quoted strikes (< 0.25 vp)                0.0153 vp PASS
+Smile has a single turning point (no spurious extrema)                           1 extrema PASS
+===============================================================================================
+6/6 criteria met
+
+==============================================================================
+10  FIGURES
+==============================================================================
+  wrote reports/figures/deribit_BTC-USD_surface3d.png
+  wrote reports/figures/deribit_BTC-USD_smiles.png
+  wrote reports/figures/deribit_BTC-USD_density.png
+  wrote reports/figures/deribit_BTC-USD_durrleman.png
+  wrote reports/figures/deribit_BTC-USD_term_structure.png
+  wrote reports/figures/deribit_BTC-USD_params.png
+  wrote reports/figures/deribit_BTC-USD_beta_rho.png
+  wrote reports/figures/deribit_BTC-USD_interpolation.png
+  wrote reports/figures/deribit_BTC-USD_repair.png
+
+surface grid saved -> reports/surface_deribit_BTC-USD.csv
+
+total wall time 34.0s
