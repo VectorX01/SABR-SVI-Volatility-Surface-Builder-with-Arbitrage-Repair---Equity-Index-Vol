@@ -2,6 +2,6 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-data/*.csv
-data/*.json
-!data/.gitkeep
+# data/*.csv
+# data/*.json
+# !data/.gitkeep
